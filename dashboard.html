@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <h1>📈 Multi-Horizon Trading Dashboard</h1>
+        <div class="header-user">
+            <span>Welcome, <strong id="username"></strong></span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Balance Summary -->
+        <div class="balance-cards">
+            <div class="balance-card cash">
+                <div class="balance-label">Cash Balance</div>
+                <div class="balance-value" id="cashBalance">₹0</div>
+            </div>
+            <div class="balance-card portfolio">
+                <div class="balance-label">Portfolio Value</div>
+                <div class="balance-value" id="portfolioValue">₹0</div>
+            </div>
+            <div class="balance-card">
+                <div class="balance-label">Total Balance</div>
+                <div class="balance-value" id="totalBalance">₹100,000</div>
+            </div>
+            <div class="balance-card pnl">
+                <div class="balance-label">Total P&L</div>
+                <div class="balance-value" id="totalPnL">₹0</div>
+                <div style="font-size: 12px; margin-top: 5px; color: #999;" id="totalPnLPercent">0%</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('portfolio')">📊 Portfolio</button>
+            <button class="tab" onclick="switchTab('trading')">💱 Trading</button>
+            <button class="tab" onclick="switchTab('analysis')">📈 Analysis</button>
+        </div>
+
+        <!-- Portfolio Tab -->
+        <div id="portfolio" class="tab-content active">
+            <div class="dashboard">
+                <div class="card">
+                    <h2>📍 Holdings</h2>
+                    <div id="holdingsList">
+                        <p style="text-align: center; color: #999;">Loading...</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>📊 Trade Stats</h2>
+                    <div class="stat-box">
+                        <span class="stat-label">Winning Trades</span>
+                        <span class="stat-value" style="color: #27ae60;" id="winningTrades">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Losing Trades</span>
+                        <span class="stat-value" style="color: #e74c3c;" id="losingTrades">0</span>
+                    </div>
+                </div>
+            </div>
+             <div class="card">
+                <h2>📈 P&L Chart</h2>
+                <div class="chart-container" style="height: 300px;">
+                    <canvas id="pnlChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trading Tab -->
+        <div id="trading" class="tab-content">
+            <div class="dashboard">
+                <div class="card">
+                    <h2>🛒 Buy Stock</h2>
+                    <div id="buyMessage" class="message"></div>
+                    <form id="buyForm" onsubmit="buyStock(); return false;">
+                        <div class="form-group">
+                            <label>Stock Symbol</label>
+                            <input type="text" id="buySymbol" placeholder="e.g., RELIANCE" required onblur="autoFillPrice('buy')">
+            
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="buyQuantity" placeholder="Number of shares" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Price per Share</label>
+                            <input type="number" id="buyPrice" placeholder="Price in ₹" step="0.01" required>
+                        </div>
+                        <button type="submit" class="btn">Buy</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>🛍️ Sell Stock</h2>
+                    <div id="sellMessage" class="message"></div>
+                    <form id="sellForm" onsubmit="sellStock(); return false;">
+                        <div class="form-group">
+                            <label>Stock Symbol</label>
+                            <input type="text" id="sellSymbol" placeholder="e.g., RELIANCE" required onblur="autoFillPrice('sell')">>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="sellQuantity" placeholder="Number of shares" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Price per Share</label>
+                            <input type="number" id="sellPrice" placeholder="Price in ₹" step="0.01" required>
+                        </div>
+                        <button type="submit" class="btn">Sell</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Tab -->
+        <div id="analysis" class="tab-content">
+            <div class="card">
+                <h2>📊 Stock Price Chart</h2>
+                <div class="chart-header">
+                    <span class="chart-symbol" id="chartSymbol">RELIANCE</span>
+                    <div class="price-info">
+                        <div class="current-price" id="currentPrice">₹0</div>
+                        <div class="price-change" id="priceChange">-</div>
+                    </div>
+                </div>
+
+                <div class="timeframe-tabs">
+                    <button class="tf-btn active" onclick="changeTimeframe('1d', event)">1D</button>
+                    <button class="tf-btn" onclick="changeTimeframe('5d', event)">5D</button>
+                    <button class="tf-btn" onclick="changeTimeframe('1mo', event)">1M</button>
+                    <button class="tf-btn" onclick="changeTimeframe('6mo', event)">6M</button>
+                    <button class="tf-btn" onclick="changeTimeframe('1y', event)">1Y</button>
+                    <button class="tf-btn" onclick="changeTimeframe('5y', event)">5Y</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="priceChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="card">
+                <h2>🎯 Trading Signals</h2>
+                <div class="form-group">
+                    <input type="text" id="signalSymbol" placeholder="Enter stock symbol (e.g., RELIANCE)">
+                </div>
+                <button class="btn" onclick="getSignals()">Get Signals</button>
+                
+                <div id="signalsLoading" class="loading" style="display: none;">Loading signals...</div>
+                <div id="signalsContent"></div>
+            </div>
+            <div class="card">
+                <h2>🤖 AI Trading Analysis</h2>
+                <div style="margin-bottom: 15px; display: flex; gap: 10px;">
+                    <button class="tf-btn active" id="aiModeLong" onclick="switchAIMode('long')">📈 Long-term (2Y)</button>
+                    <button class="tf-btn" id="aiModeIntraday" onclick="switchAIMode('intraday')">⚡ Intraday (5D)</button>
+                </div>
+                <div id="aiLoading" class="loading" style="display:none;">
+                    Analyzing stock...
+                </div>
+                <div id="aiAnalysis" style="margin-top:10px;"></div>
+            </div>
+            <div class="card">
+                <h2>💬 AI Chat Assistant</h2>
+                <p style="font-size: 12px; color: #999; margin-bottom: 15px;">
+                    Ask any question to our AI assistants powered by multiple LLM providers
+                </p>
+
+                <!-- Provider Selection -->
+                <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #555;">
+            🤖 Select AI Provider
+        </label>
+        <div class="llm-provider-buttons">
+            <button class="llm-provider-btn active" data-provider="openai" onclick="selectLLMProvider('openai')">
+                <span class="provider-icon">🧠</span>
+                <span>ChatGPT</span>
+            </button>
+            <button class="llm-provider-btn" data-provider="gemini" onclick="selectLLMProvider('gemini')">
+                <span class="provider-icon">✨</span>
+                <span>Gemini</span>
+            </button>
+            <button class="llm-provider-btn" data-provider="perplexity" onclick="selectLLMProvider('perplexity')">
+                <span class="provider-icon">🔍</span>
+                <span>Perplexity</span>
+            </button>
+        </div>
+        <p style="font-size: 11px; color: #999; margin-top: 5px;" id="providerDescription">
+            Best for general Q&A and analysis
+        </p>
+                </div>
+
+                <!-- Question Input -->
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="llmQuestion">💭 Your Question</label>
+                    <textarea 
+                        id="llmQuestion" 
+                        rows="3" 
+                        placeholder="Ask anything... e.g., 'What's the difference between trading and investing?' or 'Explain RSI indicator'"
+                        style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; resize: vertical; font-size: 13px; font-family: inherit;"
+                    ></textarea>
+                </div>
+
+                <!-- Ask Button -->
+                <button class="btn" onclick="askGeneralAI()" id="llmAskBtn">
+                    Ask AI Assistant
+                </button>
+
+                <!-- Loading State -->
+                <div id="llmLoading" class="loading" style="display: none; margin-top: 15px;">
+                    <div style="text-align: center;">
+                        <div style="display: inline-block; width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #667eea; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                        <p style="margin-top: 10px; color: #999;">Thinking...</p>
+                    </div>
+                </div>
+
+                <!-- Response Display -->
+                <div id="llmResponse" style="display: none; margin-top: 20px;">
+                    <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <span style="font-weight: 600; color: #667eea; font-size: 14px;" id="llmProviderLabel">
+                                🤖 ChatGPT
+                            </span>
+                            <span style="font-size: 11px; color: #999;" id="llmTimestamp"></span>
+                                </div>
+                        <div id="llmAnswer" style="line-height: 1.7; color: #333; font-size: 14px; white-space: pre-wrap;"></div>
+            
+                        <!-- Token usage (optional) -->
+                        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee; font-size: 11px; color: #999;" id="llmTokens"></div>
+                    </div>
+                </div>
+
+                <!-- Error Display -->
+                <div id="llmError" class="message error" style="display: none; margin-top: 15px;"></div>
+
+                <!-- Rate Limit Info -->
+                <div style="margin-top: 15px; padding: 10px; background: #fff8e1; border-radius: 6px; font-size: 11px; color: #856404;">
+                    ⚠️ <strong>Rate Limits:</strong> 10 requests per minute, 100 per day
+                </div>
+            </div>
+        </div>
+    </div>
+        
+
+       
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="dashboard.js"></script>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active from all tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+
+            // Activate tab button
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
