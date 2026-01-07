@@ -1,6 +1,6 @@
 
 
-const API_URL = "http://localhost:8000";
+const API_URL = "https://trading-app-backend-k941.onrender.com"
 let portfolio = null;
 let selectedStock = "RELIANCE";
 let priceInterval = null;
